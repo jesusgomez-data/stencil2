@@ -63,6 +63,14 @@ export default function RootLayout({
               const supabaseAnonKey = 'sb_publishable_SAujRd5vtbNvHU4pxJj5Kw_iEvTbs8w';
               const projectId = '29ecfe7e-1e59-43ea-a52d-7b00e7bcabcc';
 
+              // Solo el dominio oficial, una vez por sesión y sin bots
+              if (!/(^|\\.)stencil2\\.com$/.test(location.hostname)) return;
+              if (navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(navigator.userAgent)) return;
+              try {
+                if (sessionStorage.getItem('jgs_visit')) return;
+                sessionStorage.setItem('jgs_visit', '1');
+              } catch (e) {}
+
               try {
                 const resGet = await fetch(supabaseUrl + '/rest/v1/proyectos?id=eq.' + projectId + '&select=visitas', {
                   headers: { 'apikey': supabaseAnonKey, 'Authorization': 'Bearer ' + supabaseAnonKey }
