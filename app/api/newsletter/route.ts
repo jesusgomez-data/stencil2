@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { subscribeNewsletterInDb } from '@/lib/db'
 import { sendNewsletterWelcome } from '@/lib/email'
+import { incrementJgsMetric } from '@/lib/jgstudioMetrics'
 import {
   checkRateLimit,
   isHoneypotTriggered,
@@ -86,6 +87,11 @@ export async function POST(req: Request) {
 
     let emailSent = false
     if (!result.alreadySubscribed) {
+      // Lead nuevo para el portal de JGStudio (solo en producción, no en previews ni local)
+      if (process.env.VERCEL_ENV === 'production') {
+        await incrementJgsMetric('leads')
+      }
+
       const emailRes = await sendNewsletterWelcome(normalizedEmail, result.promoCode)
       emailSent = emailRes.ok
       if (!emailRes.ok) {
