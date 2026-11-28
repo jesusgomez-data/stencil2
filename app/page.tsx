@@ -1285,7 +1285,15 @@ export default function HomePage() {
         href="/producto/blackeye-utk"
       />
 
-      {/* 6. Models Hero Section (con ibzen1.2.png y catálogo de modelos) */}
+      {/* 6. Banner Editorial 4: RUBEN FREERIDE Vacaciones Por Siempre */}
+      <EditorialBanner
+        imageSrc="/images/green1.jpg"
+        alt="RUBEN FREERIDE — Vacaciones Por Siempre"
+        href="/producto/ruben-smoke-tropical"
+        focusY="30%"
+      />
+
+      {/* 7. Models Hero Section (con ibzen1.2.png, green2.jpg, green1.jpg y catálogo de modelos) */}
       <ModelsHeroSection />
 
       {/* 7. Estándares de calidad */}
