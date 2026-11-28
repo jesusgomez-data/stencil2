@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
-import { Mail, Phone, MapPin, Check, Store, ArrowRight } from 'lucide-react'
+import { Mail, MapPin, Check, Store, ArrowRight } from 'lucide-react'
 
 export default function ContactoPage() {
   const [formSent, setFormSent] = useState(false)
@@ -124,14 +124,6 @@ export default function ContactoPage() {
                 <div>
                   <span className="text-white/25 block text-[8px] tracking-wider">CORREO ELECTRÓNICO</span>
                   <span className="text-white text-[11px] font-bold">SUPPORT@STENCIL2.COM</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <Phone size={16} className="text-[#C4822A] flex-shrink-0" />
-                <div>
-                  <span className="text-white/25 block text-[8px] tracking-wider">TELÉFONO</span>
-                  <span className="text-white text-[11px] font-bold">+34 900 123 456</span>
                 </div>
               </div>
 

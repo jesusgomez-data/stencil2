@@ -33,7 +33,7 @@ const FEATURED_MODELS = [
   },
 ]
 
-const HERO_IMAGES = ['/images/ejemploModels.png', '/images/ejemploModels2.png']
+const HERO_IMAGES = ['/images/ibzen1.2.png', '/images/ejemploModels.png']
 const SLIDE_MS = 5000
 
 export default function ModelsHeroSection() {

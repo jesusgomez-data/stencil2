@@ -6,7 +6,7 @@ const FEATURES = [
   {
     title: 'POLARIZADAS UV400',
     desc: 'Visión nítida y cero reflejos.',
-    badge: 'CAT. 3 / UV400',
+    badge: 'CAT. 1 / UV400',
     Icon: SunMedium,
   },
   {

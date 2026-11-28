@@ -6,7 +6,7 @@ import { motion } from 'framer-motion'
 
 export default function EditorialHeroBanner() {
   return (
-    <div className="relative overflow-hidden rounded-2xl sm:col-span-2 xl:col-span-1 xl:row-span-2 xl:h-auto h-[390px] aspect-[3/4] sm:aspect-auto border border-white/[0.055] hover:border-white/20 group flex flex-col justify-end p-6 md:p-8 z-10 select-none transition-colors duration-500 bg-black">
+    <div className="relative overflow-hidden rounded-2xl sm:col-span-2 xl:col-span-1 xl:row-span-2 xl:h-auto h-[390px] aspect-[3/4] sm:aspect-auto border border-white/[0.055] hover:border-white/20 group flex flex-col justify-end items-center sm:items-start p-6 md:p-8 pb-7 sm:pb-8 z-10 select-none transition-colors duration-500 bg-black">
       {/* Video de la campaña */}
       <div className="absolute inset-0 overflow-hidden z-0">
         <video
@@ -31,8 +31,8 @@ export default function EditorialHeroBanner() {
       />
 
       {/* Texto superior y cuadro de descuento -30% con animación y transparencia */}
-      <div className="relative z-10 text-left mb-5">
-        <p className="font-code text-[8px] tracking-[0.35em] text-white/50 uppercase mb-3">
+      <div className="relative z-10 text-center sm:text-left mb-5 flex flex-col items-center sm:items-start">
+        <p className="font-code text-[8px] tracking-[0.35em] text-white/50 uppercase mb-3 text-center sm:text-left">
           NUEVA COLECCIÓN
         </p>
         <motion.div
@@ -50,7 +50,7 @@ export default function EditorialHeroBanner() {
             ease: 'easeInOut',
           }}
         >
-          <p className="font-sans text-[15px] sm:text-[16px] font-extrabold leading-[1.15] text-white uppercase tracking-tight drop-shadow-sm">
+          <p className="font-sans text-[15px] sm:text-[16px] font-extrabold leading-[1.15] text-white uppercase tracking-tight drop-shadow-sm text-center sm:text-left">
             -30%
             <br />
             DEL 23 AL 30
@@ -61,7 +61,7 @@ export default function EditorialHeroBanner() {
       </div>
 
       {/* CTA */}
-      <div className="relative z-10 text-left">
+      <div className="relative z-10 text-center sm:text-left flex justify-center sm:justify-start">
         <Link
           href="/tienda"
           className="group/cta inline-flex items-center font-code text-[9px] tracking-widest text-white/60 hover:text-white transition-all uppercase"

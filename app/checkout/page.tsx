@@ -9,7 +9,7 @@ import { Order } from '@/types'
 import { getStripe } from '@/lib/stripe'
 import StripePaymentForm from '@/components/checkout/StripePaymentForm'
 import { Elements } from '@stripe/react-stripe-js'
-import { ArrowLeft, Check, CreditCard, Shield, Truck, Sparkles, ShoppingBag, AlertTriangle, Lock } from 'lucide-react'
+import { ArrowLeft, Check, CreditCard, Shield, Truck, Sparkles, ShoppingBag, AlertTriangle, Lock, Package, QrCode, Mail, MapPin } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 export default function CheckoutPage() {
@@ -301,6 +301,40 @@ export default function CheckoutPage() {
               {/* STEP 1: Details form */}
               {step === 'details' && (
                 <form onSubmit={handleNextStep} className="space-y-6">
+                  {/* INPOST SHIPPING NOTICE */}
+                  <div className="p-4 md:p-5 rounded-lg border border-[#C4822A]/35 bg-gradient-to-br from-[#17130e] to-[#0a0a0a] text-left relative overflow-hidden">
+                    <div className="flex items-start gap-3.5">
+                      <div className="w-9 h-9 rounded-md bg-[#C4822A]/15 border border-[#C4822A]/30 flex items-center justify-center flex-shrink-0 text-[#C4822A] mt-0.5">
+                        <Package size={18} />
+                      </div>
+                      <div className="space-y-2 flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-code text-[10px] tracking-[0.2em] text-[#C4822A] font-bold uppercase">
+                            ENTREGA EN LOCKER O PUNTO PACK (INPOST)
+                          </span>
+                          <span className="bg-[#C4822A]/20 text-[#e6a247] text-[8px] font-code px-2 py-0.5 rounded tracking-wider uppercase font-semibold">
+                            3 A 4 DÍAS
+                          </span>
+                        </div>
+
+                        <p className="font-code text-[11px] text-white/90 leading-relaxed">
+                          Los envíos se hacen a través de los <strong className="text-white">Locker o Punto Pack de InPost</strong>, no te preocupes, siempre elegimos el locker más cercano de tu hogar.
+                        </p>
+
+                        <div className="pt-2 border-t border-white/[0.07] grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-code text-[9px] text-white/70">
+                          <div className="flex items-start gap-2">
+                            <QrCode size={13} className="text-[#C4822A] flex-shrink-0 mt-0.5" />
+                            <span>De <strong>3 ó 4 días</strong>, recibirás un <strong>código QR</strong> a tu correo o mensaje de texto para avisarte que tu pedido ya lo puedes retirar.</span>
+                          </div>
+                          <div className="flex items-start gap-2">
+                            <Mail size={13} className="text-[#C4822A] flex-shrink-0 mt-0.5" />
+                            <span>Cualquier inconveniente puedes escribirnos a <a href="mailto:soporte@stencil2.com" className="text-white underline hover:text-[#C4822A] transition-colors">soporte@stencil2.com</a></span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className="font-code text-[9px] tracking-widest text-white/40 uppercase block mb-2">NOMBRE</label>
@@ -345,6 +379,7 @@ export default function CheckoutPage() {
                       onChange={(e) => setFormAddress(e.target.value)}
                       className={`w-full bg-black border ${formErrors.address ? 'border-[#CC0000]' : 'border-white/15'} text-white font-code text-[10px] tracking-widest px-4 py-3 focus:outline-none focus:border-white/30 transition-colors uppercase rounded-sm`}
                     />
+                    <p className="font-code text-[8px] text-white/35 uppercase mt-1">Usaremos tu dirección para ubicar el Locker o Punto Pack InPost más cercano a ti</p>
                     {formErrors.address && <p className="font-code text-[8px] text-[#CC0000] uppercase mt-1.5">{formErrors.address}</p>}
                   </div>
 
@@ -383,6 +418,7 @@ export default function CheckoutPage() {
                       onChange={(e) => setFormPhone(e.target.value)}
                       className={`w-full bg-black border ${formErrors.phone ? 'border-[#CC0000]' : 'border-white/15'} text-white font-code text-[10px] tracking-widest px-4 py-3 focus:outline-none focus:border-white/30 transition-colors rounded-sm`}
                     />
+                    <p className="font-code text-[8px] text-white/35 uppercase mt-1">Recibirás aquí el SMS con el código QR para retirar tu paquete</p>
                     {formErrors.phone && <p className="font-code text-[8px] text-[#CC0000] uppercase mt-1.5">{formErrors.phone}</p>}
                   </div>
 
@@ -672,7 +708,7 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex justify-between text-white/30">
                   <span>MÉTODO DE ENVÍO:</span>
-                  <span className="text-white/70">ESTÁNDAR (3-5 DÍAS)</span>
+                  <span className="text-white/70">LOCKER / PUNTO PACK INPOST (3-4 DÍAS)</span>
                 </div>
                 <div className="flex justify-between text-white/30">
                   <span>TOTAL PAGADO:</span>
@@ -688,7 +724,7 @@ export default function CheckoutPage() {
             )}
 
             <p className="font-code text-[11px] leading-relaxed text-white/40 mb-8 uppercase">
-              Hemos enviado un correo de confirmación de pedido a <span className="text-white/80">{formEmail}</span> con los detalles de la compra y tu factura en PDF. En cuanto tu pedido sea despachado de nuestro almacén recibirás un enlace de seguimiento.
+              Hemos enviado un correo de confirmación de pedido a <span className="text-white/80">{formEmail}</span> con los detalles de la compra. En un plazo de 3 a 4 días recibirás tu código QR por correo electrónico o SMS para retirar tus gafas en el Locker InPost más cercano.
             </p>
 
             {/* CTAs */}

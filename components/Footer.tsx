@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, Check, Copy } from 'lucide-react'
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 
 const SOCIAL_LINKS = [
@@ -193,6 +193,8 @@ export default function Footer() {
   const [newsletterHoneypot, setNewsletterHoneypot] = useState('')
   const [newsletterLoading, setNewsletterLoading] = useState(false)
   const [newsletterCode, setNewsletterCode] = useState<string | null>(null)
+  const [newsletterEmailSent, setNewsletterEmailSent] = useState(false)
+  const [codeCopied, setCodeCopied] = useState(false)
   const [newsletterError, setNewsletterError] = useState<string | null>(null)
   const [needsReactivateConfirm, setNeedsReactivateConfirm] = useState(false)
 
@@ -224,6 +226,7 @@ export default function Footer() {
         setNeedsReactivateConfirm(Boolean(data.requiresConfirmation))
       } else {
         setNewsletterCode(data.promoCode || 'S2-WELCOME10')
+        setNewsletterEmailSent(Boolean(data.emailSent))
         setNewsletterEmail('')
         setNeedsReactivateConfirm(false)
       }
@@ -231,6 +234,17 @@ export default function Footer() {
       setNewsletterError('Error de conexión. Inténtalo de nuevo.')
     } finally {
       setNewsletterLoading(false)
+    }
+  }
+
+  const copyNewsletterCode = async () => {
+    if (!newsletterCode) return
+    try {
+      await navigator.clipboard.writeText(newsletterCode)
+      setCodeCopied(true)
+      setTimeout(() => setCodeCopied(false), 2000)
+    } catch {
+      // Sin permiso de portapapeles: el código sigue visible para copiarlo a mano
     }
   }
 
@@ -266,8 +280,55 @@ export default function Footer() {
           {/* Newsletter */}
           <div className="space-y-3 text-center sm:text-left">
             <p className="font-code text-[11px] tracking-widest text-white uppercase">
-              SUSCRÍBETE Y OBTÉN 10% OFF
+              {newsletterCode ? 'BIENVENIDO AL CLUB' : 'SUSCRÍBETE Y OBTÉN 10% OFF'}
             </p>
+            {newsletterCode ? (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: 'easeOut' }}
+                role="status"
+                aria-live="polite"
+                className="max-w-sm mx-auto sm:mx-0 border border-white/15 bg-white/[0.03] text-left"
+              >
+                <div className="h-[2px] bg-[#CC0000]" />
+                <div className="p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-code text-[9px] tracking-[0.25em] text-[#C8B89A] uppercase">
+                      Código de bienvenida
+                    </span>
+                    <span className="font-code text-[9px] tracking-widest text-white/40 uppercase">
+                      −10%
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={copyNewsletterCode}
+                    aria-label={`Copiar código ${newsletterCode}`}
+                    className="group w-full flex items-center justify-between gap-3 border border-dashed border-white/25 hover:border-white/60 px-4 py-3 transition-colors"
+                  >
+                    <span className="font-code text-base sm:text-lg font-bold tracking-[0.25em] text-white">
+                      {newsletterCode}
+                    </span>
+                    <span className="flex items-center gap-1.5 font-code text-[9px] tracking-widest text-white/50 group-hover:text-white uppercase transition-colors">
+                      {codeCopied ? <Check size={12} /> : <Copy size={12} />}
+                      {codeCopied ? 'Copiado' : 'Copiar'}
+                    </span>
+                  </button>
+                  <p className="font-code text-[9px] tracking-wider text-white/45 leading-relaxed uppercase">
+                    10% de descuento en tu primer pedido.{' '}
+                    {newsletterEmailSent ? 'Te lo hemos enviado también por correo. ' : ''}
+                    Introdúcelo en el carrito.
+                  </p>
+                  <Link
+                    href="/carrito"
+                    className="inline-flex items-center gap-2 font-code text-[9px] tracking-widest text-white uppercase hover:text-[#C8B89A] transition-colors"
+                  >
+                    Ir al carrito <ArrowRight size={11} />
+                  </Link>
+                </div>
+              </motion.div>
+            ) : (
             <form onSubmit={handleNewsletterSubmit} className="flex gap-2 max-w-sm mx-auto sm:mx-0">
               <input
                 type="text"
@@ -297,13 +358,9 @@ export default function Footer() {
                 className="bg-white/10 border border-white/20 text-white px-3 py-2.5 hover:bg-white hover:text-black transition-colors flex-shrink-0 disabled:opacity-50"
                 aria-label="Suscribirme"
               >
-                {newsletterCode ? <Check size={14} /> : <ArrowRight size={14} />}
+                <ArrowRight size={14} />
               </button>
             </form>
-            {newsletterCode && (
-              <p className="font-code text-[10px] tracking-wider text-[#00E575] uppercase max-w-sm mx-auto sm:mx-0">
-                ¡Suscrito! Usa el código <span className="font-bold underline">{newsletterCode}</span> en tu primer pedido.
-              </p>
             )}
             {newsletterError && (
               <div className="max-w-sm mx-auto sm:mx-0 space-y-1.5">
@@ -315,7 +372,7 @@ export default function Footer() {
                     type="button"
                     disabled={newsletterLoading}
                     onClick={() => submitNewsletter(true)}
-                    className="font-code text-[9px] tracking-widest text-white underline hover:text-[#C4822A] uppercase"
+                    className="font-code text-[9px] tracking-widest text-white underline hover:text-[#C8B89A] uppercase"
                   >
                     CONFIRMAR REACTIVACIÓN DE SUSCRIPCIÓN →
                   </button>
@@ -356,7 +413,7 @@ export default function Footer() {
                 <button
                   type="button"
                   onClick={handleOpenCookies}
-                  className="font-code text-[10px] text-white/40 hover:text-[#C4822A] transition-colors uppercase text-center sm:text-left"
+                  className="font-code text-[10px] text-white/40 hover:text-[#C8B89A] transition-colors uppercase text-center sm:text-left"
                 >
                   Configurar cookies
                 </button>

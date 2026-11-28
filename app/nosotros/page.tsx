@@ -24,7 +24,7 @@ export default function NosotrosPage() {
           </p>
 
           <p>
-            Fundada en 2007 en Venezuela, STENCIL2 surge de la necesidad de ofrecer gafas de sol de alta gama sin el sobreprecio habitual de las marcas de lujo. Nos centramos en lo esencial: monturas de acetato orgánico cortado a mano, polímeros de memoria flexible y lentes polarizadas de protección total UV400.
+            Fundada en 2007 en Venezuela, la nueva colección Vacaciones Por Siempre ofrece unas gafas de sol de alta gama sin el sobreprecio habitual de las marcas de lujo. Nos centramos en lo esencial: monturas de acetato orgánico cortado a mano, polímeros de memoria flexible y lentes polarizadas de protección total UV400.
           </p>
 
           <p>
@@ -36,7 +36,7 @@ export default function NosotrosPage() {
             <div className="space-y-2">
               <Eye size={16} className="text-[#C4822A]" />
               <p className="font-bold text-white text-[11px]">CALIDAD ÓPTICA</p>
-              <p className="text-[10px] text-white/30 leading-normal">Lentes polarizadas de categoría 3 que garantizan una protección absoluta contra la radiación UV400 y reducen los reflejos al mínimo.</p>
+              <p className="text-[10px] text-white/30 leading-normal">Lentes polarizadas de categoría 1 que garantizan una protección absoluta contra la radiación UV400 y reducen los reflejos al mínimo.</p>
             </div>
             <div className="space-y-2">
               <ShieldCheck size={16} className="text-[#C4822A]" />

@@ -309,8 +309,8 @@ export default function CarritoPage() {
 
               {/* Guarantees links */}
               <div className="flex flex-col gap-2 pt-2 border-t border-white/[0.06] text-left">
-                <p className="font-code text-[8px] tracking-[0.15em] text-white/30 uppercase">
-                  · ENVÍOS SEGUROS CON SEGUIMIENTO COMPLETO.
+                <p className="font-code text-[8px] tracking-[0.15em] text-[#C4822A]/70 uppercase">
+                  · ENVÍOS A LOCKER / PUNTO PACK INPOST (3-4 DÍAS).
                 </p>
                 <p className="font-code text-[8px] tracking-[0.15em] text-white/30 uppercase">
                   · PAGO ENCRIPTADO SSL 100% GARANTIZADO.

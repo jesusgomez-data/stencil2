@@ -113,9 +113,9 @@ function TiendaContent() {
                   COLECCIÓN OFICIAL · UNISEX
                 </p>
                 <h1 className="font-bebas text-[48px] md:text-[68px] tracking-wide leading-[0.9] text-white uppercase">
-                  LAS GAFAS
+                  NUEVA COLECCIÓN S2
                   <br />
-                  <span className="text-white/85">DE LA CULTURA</span>
+                  <span className="text-white/85">VACACIONES POR SIEMPRE</span>
                 </h1>
                 <p className="font-code text-[11px] text-white/50 max-w-md mt-5 leading-relaxed">
                   Diseñadas bajo los estándares de la cultura urbana y el streetwear premium. Lentes polarizadas de protección total UV400, monturas de acetato pulido a mano y polímeros flexibles.

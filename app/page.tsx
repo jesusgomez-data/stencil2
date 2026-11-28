@@ -22,6 +22,7 @@ import { PRODUCTS, getSavingsPercent } from '@/lib/products'
 import { useCart } from '@/context/CartContext'
 import IntroAnimation from '@/components/IntroAnimation'
 import EditorialHeroBanner from '@/components/EditorialHeroBanner'
+import EditorialBanner from '@/components/EditorialBanner'
 import ModelsHeroSection from '@/components/ModelsHeroSection'
 import CraftsmanshipSection from '@/components/CraftsmanshipSection'
 
@@ -1251,14 +1252,46 @@ export default function HomePage() {
     <div className="bg-black min-h-screen">
       <IntroAnimation />
       <Navbar />
-      {/* En desktop ocupa exactamente 100vh; en móvil altura natural compacta sin vacíos */}
+
+      {/* 1. Hero 3D Video & Trust Badges */}
       <div className="flex flex-col w-full lg:h-screen lg:h-[100dvh] lg:min-h-[600px] lg:overflow-hidden lg:justify-between">
         <HeroSection />
         <TrustBadgesBar />
       </div>
+
+      {/* 2. Banner Editorial 1: IBZEN Vacaciones Por Siempre */}
+      <EditorialBanner
+        imageSrc="/images/ibzen1.1.png"
+        alt="Nueva Colección S2 — Vacaciones Por Siempre"
+        href="/producto/ibzen-soires-naes"
+        priority
+      />
+
+      {/* 3. Colecciones Destacadas (4 gafas en grid 2x2 móvil / 4 columnas desktop) */}
       <CollectionsSection />
+
+      {/* 4. Banner Editorial 2: FLERSY Diseñadas para el Asfalto */}
+      <EditorialBanner
+        imageSrc="/images/FLERSY1.2.png"
+        alt="FLERSY - SOIRES NAES — Diseñadas para el asfalto"
+        href="/producto/flersy-soires-naes"
+        focusY="45%"
+      />
+
+      {/* 5. Banner Editorial 3: BLACKEYE UTK */}
+      <EditorialBanner
+        imageSrc="/images/B.BOY1.1.png"
+        alt="BLACKEYE - UTK — Lentes UV400 Protección Total"
+        href="/producto/blackeye-utk"
+      />
+
+      {/* 6. Models Hero Section (con ibzen1.2.png y catálogo de modelos) */}
       <ModelsHeroSection />
+
+      {/* 7. Estándares de calidad */}
       <CraftsmanshipSection />
+
+      {/* 8. Footer */}
       <Footer />
     </div>
   )

@@ -45,7 +45,6 @@ export default function AvisoLegalPage() {
               <p><strong className="text-white">ACTIVIDAD SOCIAL:</strong> COMERCIO ELECTRÓNICO MINORISTA DE GAFAS DE SOL, ÓPTICA DE MODA Y ACCESORIOS STREETWEAR</p>
               <p><strong className="text-white">DOMICILIO FISCAL Y DE GESTIÓN:</strong> MADRID, ESPAÑA</p>
               <p><strong className="text-white">CORREO ELECTRÓNICO DE CONTACTO:</strong> SUPPORT@STENCIL2.COM</p>
-              <p><strong className="text-white">TELÉFONO DE ATENCIÓN AL CLIENTE:</strong> +34 900 123 456</p>
               <p><strong className="text-white">SITIO WEB PRINCIPAL:</strong> STENCIL2.COM</p>
             </div>
           </section>
