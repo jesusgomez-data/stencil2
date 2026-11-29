@@ -36,7 +36,6 @@ const FEATURED_MODELS = [
 const HERO_IMAGES = [
   '/images/ibzen1.2.png',
   '/images/green2.jpg',
-  '/images/green1.jpg',
   '/images/ejemploModels.png',
 ]
 const SLIDE_MS = 5000
