@@ -227,6 +227,10 @@ export type DbOrder = {
   points_earned: number
   shipping_address: ShippingAddressJson
   tracking_number: string | null
+  carrier?: string | null
+  tracking_url?: string | null
+  shipped_at?: string | null
+  delivered_at?: string | null
   notes: string | null
   created_at: string
   updated_at: string
@@ -252,6 +256,10 @@ export type DbOrderInsert = {
   points_earned?: number
   shipping_address?: ShippingAddressJson
   tracking_number?: string | null
+  carrier?: string | null
+  tracking_url?: string | null
+  shipped_at?: string | null
+  delivered_at?: string | null
   notes?: string | null
   created_at?: string
   updated_at?: string
@@ -407,6 +415,58 @@ export type DbDistributorLeadInsert = {
 
 export type DbDistributorLeadUpdate = Partial<DbDistributorLeadInsert>
 
+export type AdminEmailAudience =
+  | 'single'
+  | 'all_customers'
+  | 'newsletter'
+  | 'order_update'
+  | 'contact_reply'
+  | 'report'
+
+export type DbAdminEmailLog = {
+  id: string
+  subject: string
+  eyebrow: string | null
+  title: string
+  body_text: string
+  cta_label: string | null
+  cta_url: string | null
+  promo_code: string | null
+  audience: AdminEmailAudience
+  recipients: string[]
+  recipient_count: number
+  sent_count: number
+  failed_count: number
+  status: 'sent' | 'partial' | 'failed' | 'draft'
+  resend_ids: string[]
+  related_order_number: string | null
+  sent_by: string | null
+  created_at: string
+}
+
+export type DbAdminEmailLogInsert = {
+  id?: string
+  subject: string
+  eyebrow?: string | null
+  title: string
+  body_text: string
+  cta_label?: string | null
+  cta_url?: string | null
+  promo_code?: string | null
+  audience?: AdminEmailAudience
+  recipients?: string[]
+  recipient_count?: number
+  sent_count?: number
+  failed_count?: number
+  status?: 'sent' | 'partial' | 'failed' | 'draft'
+  resend_ids?: string[]
+  related_order_number?: string | null
+  sent_by?: string | null
+  created_at?: string
+}
+
+export type DbAdminEmailLogUpdate = Partial<DbAdminEmailLogInsert>
+
 export interface Database {
   public: {
     Tables: {
@@ -528,6 +588,12 @@ export interface Database {
         Row: DbDistributorLead
         Insert: DbDistributorLeadInsert
         Update: DbDistributorLeadUpdate
+        Relationships: []
+      }
+      admin_email_logs: {
+        Row: DbAdminEmailLog
+        Insert: DbAdminEmailLogInsert
+        Update: DbAdminEmailLogUpdate
         Relationships: []
       }
     }

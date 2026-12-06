@@ -854,3 +854,460 @@ export async function sendNewsletterWelcome(
     },
   })
 }
+
+// ============================================================================
+// CORREOS DEL DASHBOARD DE ADMINISTRACIÓN (DISEÑO OFICIAL STENCIL2)
+// ============================================================================
+
+function formatRichPlainBodyToHtml(bodyText: string): string {
+  const blocks = bodyText
+    .replace(/\r\n/g, '\n')
+    .trim()
+    .split(/\n{2,}/)
+    .filter((b) => b.trim().length > 0)
+
+  if (blocks.length === 0) {
+    return ''
+  }
+
+  const formatInline = (raw: string) =>
+    escapeHtml(raw).replace(/\*\*([^*]+)\*\*/g, '<strong style="color:#F5F2EB;">$1</strong>')
+
+  return blocks
+    .map((block) => {
+      const lines = block.split('\n').map((l) => l.trim()).filter(Boolean)
+      const isBulletList = lines.length > 0 && lines.every((l) => /^[-•*]\s+/.test(l))
+      if (isBulletList) {
+        const itemsHtml = lines
+          .map((l) => {
+            const cleaned = l.replace(/^[-•*]\s+/, '')
+            return `<li style="margin:0 0 6px 0;color:#EAE5D9;">${formatInline(cleaned)}</li>`
+          })
+          .join('')
+        return `<ul style="margin:0 0 18px 0;padding-left:20px;color:#EAE5D9;font-size:14px;line-height:1.65;">${itemsHtml}</ul>`
+      }
+      const joined = lines.map(formatInline).join('<br />')
+      return `<p style="margin:0 0 16px 0;color:#EAE5D9;font-size:14px;line-height:1.65;">${joined}</p>`
+    })
+    .join('\n')
+}
+
+function sanitizeSafeUrl(rawUrl?: string | null): string | null {
+  if (!rawUrl || typeof rawUrl !== 'string') return null
+  const trimmed = rawUrl.trim()
+  if (!trimmed) return null
+  if (trimmed.startsWith('/')) {
+    return `${getAppUrl()}${trimmed}`
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed
+  }
+  return null
+}
+
+export interface CustomBrandedEmailInput {
+  subject: string
+  preheader?: string
+  eyebrow?: string
+  title: string
+  bodyText: string
+  promoCode?: string | null
+  ctaLabel?: string | null
+  ctaUrl?: string | null
+  includeUnsubscribe?: boolean
+  recipientEmailForUnsubscribe?: string
+  trackingBlock?: {
+    orderNumber: string
+    statusLabel: string
+    carrier?: string | null
+    trackingNumber?: string | null
+    trackingUrl?: string | null
+  }
+}
+
+export function renderCustomBrandedEmail(input: CustomBrandedEmailInput): {
+  html: string
+  text: string
+  unsubscribeUrl?: string
+} {
+  const eyebrow = input.eyebrow?.trim() || 'COMUNICADO · STENCIL2'
+  const title = input.title.trim() || input.subject.trim() || 'STENCIL2'
+  const preheader =
+    input.preheader?.trim() ||
+    input.bodyText.replace(/\s+/g, ' ').trim().slice(0, 140) ||
+    title
+
+  const parts: string[] = []
+  parts.push(formatRichPlainBodyToHtml(input.bodyText || ''))
+
+  if (input.trackingBlock) {
+    const tb = input.trackingBlock
+    const safeOrder = escapeHtml(tb.orderNumber)
+    const safeStatus = escapeHtml(tb.statusLabel)
+    const safeCarrier = tb.carrier ? escapeHtml(tb.carrier) : null
+    const safeTracking = tb.trackingNumber ? escapeHtml(tb.trackingNumber) : null
+    const safeTrackUrl = sanitizeSafeUrl(tb.trackingUrl)
+
+    parts.push(`
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:20px 0;background-color:#0D0D0C;border:1px solid #2C2924;padding:16px;">
+        <tr>
+          <td style="padding:4px 0;font-family:'Courier New',Courier,monospace;font-size:11px;color:#8E8A80;letter-spacing:1.5px;text-transform:uppercase;">PEDIDO</td>
+          <td align="right" style="padding:4px 0;font-family:'Courier New',Courier,monospace;font-size:13px;color:#C8B89A;font-weight:700;">#${safeOrder}</td>
+        </tr>
+        <tr>
+          <td style="padding:4px 0;font-family:'Courier New',Courier,monospace;font-size:11px;color:#8E8A80;letter-spacing:1.5px;text-transform:uppercase;">ESTADO</td>
+          <td align="right" style="padding:4px 0;font-family:'Courier New',Courier,monospace;font-size:12px;color:#F5F2EB;font-weight:700;text-transform:uppercase;">${safeStatus}</td>
+        </tr>
+        ${
+          safeCarrier
+            ? `<tr>
+                <td style="padding:4px 0;font-family:'Courier New',Courier,monospace;font-size:11px;color:#8E8A80;letter-spacing:1.5px;text-transform:uppercase;">TRANSPORTISTA</td>
+                <td align="right" style="padding:4px 0;font-family:'Courier New',Courier,monospace;font-size:12px;color:#EAE5D9;">${safeCarrier}</td>
+              </tr>`
+            : ''
+        }
+        ${
+          safeTracking
+            ? `<tr>
+                <td style="padding:4px 0;font-family:'Courier New',Courier,monospace;font-size:11px;color:#8E8A80;letter-spacing:1.5px;text-transform:uppercase;">Nº SEGUIMIENTO</td>
+                <td align="right" style="padding:4px 0;font-family:'Courier New',Courier,monospace;font-size:13px;color:#F5F2EB;font-weight:700;letter-spacing:1px;">${safeTracking}</td>
+              </tr>`
+            : ''
+        }
+        ${
+          safeTrackUrl
+            ? `<tr>
+                <td colspan="2" style="padding-top:14px;">
+                  <a href="${escapeHtml(safeTrackUrl)}" style="display:inline-block;padding:10px 20px;background-color:#F5F2EB;color:#080808;font-family:'Courier New',Courier,monospace;font-size:11px;font-weight:700;letter-spacing:2px;text-decoration:none;text-transform:uppercase;">
+                    SEGUIR MI ENVÍO →
+                  </a>
+                </td>
+              </tr>`
+            : ''
+        }
+      </table>
+    `)
+  }
+
+  const trimmedPromo = input.promoCode?.trim()
+  if (trimmedPromo) {
+    parts.push(`
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:20px 0;background-color:#0B0B0A;border:1px dashed #C8B89A;padding:20px;text-align:center;">
+        <tr>
+          <td align="center">
+            <span style="display:block;font-family:'Courier New',Courier,monospace;font-size:10px;letter-spacing:2.5px;color:#8E8A80;text-transform:uppercase;margin-bottom:6px;">
+              CÓDIGO PROMOCIONAL
+            </span>
+            <span style="font-family:'Courier New',Courier,monospace;font-size:24px;font-weight:700;letter-spacing:4px;color:#F5F2EB;">
+              ${escapeHtml(trimmedPromo.toUpperCase())}
+            </span>
+          </td>
+        </tr>
+      </table>
+    `)
+  }
+
+  const safeCtaUrl = sanitizeSafeUrl(input.ctaUrl)
+  const trimmedCtaLabel = input.ctaLabel?.trim()
+  if (safeCtaUrl && trimmedCtaLabel) {
+    parts.push(`
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
+        <tr>
+          <td align="center" style="background-color:#F5F2EB;">
+            <a href="${escapeHtml(safeCtaUrl)}" style="display:inline-block;padding:14px 28px;font-family:'Courier New',Courier,monospace;font-size:12px;font-weight:700;letter-spacing:2px;color:#080808;text-decoration:none;text-transform:uppercase;">
+              ${escapeHtml(trimmedCtaLabel)}
+            </a>
+          </td>
+        </tr>
+      </table>
+    `)
+  }
+
+  let unsubscribeUrl: string | undefined
+  let footerExtraHtml = ''
+  if (input.includeUnsubscribe) {
+    unsubscribeUrl = input.recipientEmailForUnsubscribe
+      ? buildUnsubscribeUrl(input.recipientEmailForUnsubscribe)
+      : `${getAppUrl()}/contacto`
+    footerExtraHtml = `
+      <p style="margin:0 0 12px 0;color:#757168;font-size:11px;">
+        Recibes este correo como parte de la comunidad STENCIL2. Si prefieres no recibir más comunicaciones comerciales, puedes <a href="${escapeHtml(unsubscribeUrl)}" style="color:#B8B2A6;text-decoration:underline;">darte de baja aquí con un clic</a>.
+      </p>
+    `
+  }
+
+  const html = renderEmailShell({
+    preheader,
+    eyebrow,
+    title,
+    bodyHtml: parts.join('\n'),
+    footerExtraHtml,
+  })
+
+  const textLines: string[] = [
+    `${eyebrow.toUpperCase()} — STENCIL2`,
+    '========================================',
+    title,
+    '',
+    input.bodyText.trim(),
+  ]
+  if (input.trackingBlock) {
+    textLines.push('')
+    textLines.push(`Pedido: #${input.trackingBlock.orderNumber}`)
+    textLines.push(`Estado: ${input.trackingBlock.statusLabel}`)
+    if (input.trackingBlock.carrier) textLines.push(`Transportista: ${input.trackingBlock.carrier}`)
+    if (input.trackingBlock.trackingNumber)
+      textLines.push(`Nº Seguimiento: ${input.trackingBlock.trackingNumber}`)
+    if (input.trackingBlock.trackingUrl)
+      textLines.push(`Seguimiento: ${input.trackingBlock.trackingUrl}`)
+  }
+  if (trimmedPromo) {
+    textLines.push('')
+    textLines.push(`Código promocional: ${trimmedPromo.toUpperCase()}`)
+  }
+  if (safeCtaUrl && trimmedCtaLabel) {
+    textLines.push('')
+    textLines.push(`${trimmedCtaLabel}: ${safeCtaUrl}`)
+  }
+  if (unsubscribeUrl) {
+    textLines.push('')
+    textLines.push(`Darse de baja: ${unsubscribeUrl}`)
+  }
+  textLines.push('')
+  textLines.push(`STENCIL2 · ${getAppUrl()}`)
+
+  return {
+    html,
+    text: textLines.join('\n'),
+    unsubscribeUrl,
+  }
+}
+
+export async function sendCustomBrandedEmail(params: {
+  to: string
+  input: CustomBrandedEmailInput
+  replyTo?: string
+  idempotencyKey?: string
+}): Promise<EmailSendResult> {
+  const normalized = params.to.trim().toLowerCase()
+  const rendered = renderCustomBrandedEmail({
+    ...params.input,
+    recipientEmailForUnsubscribe: normalized,
+  })
+
+  const headers: Record<string, string> | undefined = rendered.unsubscribeUrl
+    ? { 'List-Unsubscribe': `<${rendered.unsubscribeUrl}>` }
+    : undefined
+
+  return dispatchEmail({
+    to: normalized,
+    replyTo: params.replyTo || DEFAULT_REPLY_TO,
+    subject: params.input.subject,
+    html: rendered.html,
+    text: rendered.text,
+    headers,
+    idempotencyKey:
+      params.idempotencyKey ||
+      `admin-mail-${shortHash(`${normalized}:${params.input.subject}:${Date.now()}`)}`,
+  })
+}
+
+const ORDER_STATUS_LABELS: Record<string, string> = {
+  pending: 'Pendiente de pago',
+  paid: 'Pagado · En cola de preparación',
+  processing: 'En preparación',
+  shipped: 'Enviado · En tránsito',
+  delivered: 'Entregado',
+  cancelled: 'Cancelado',
+  refunded: 'Reembolsado',
+}
+
+export async function sendOrderShippingUpdateEmail(params: {
+  order: DbOrder
+  customMessage?: string
+}): Promise<EmailSendResult> {
+  const { order } = params
+  const statusLabel = ORDER_STATUS_LABELS[order.status] || order.status
+  const customerName = order.customer_name || order.shipping_address?.name || 'Cliente'
+
+  let defaultTitle = `Actualización de tu pedido #${order.order_number}`
+  let defaultEyebrow = 'ACTUALIZACIÓN DE PEDIDO'
+  let defaultBody = `Hola ${customerName},\n\nTe informamos de que el estado de tu pedido **#${order.order_number}** ha sido actualizado a **${statusLabel}**.`
+
+  if (order.status === 'processing') {
+    defaultTitle = `Estamos preparando tus gafas (#${order.order_number})`
+    defaultEyebrow = 'EN PREPARACIÓN · STENCIL2'
+    defaultBody = `Hola ${customerName},\n\nNuestro equipo está revisando y empaquetando tu pedido **#${order.order_number}**. En cuanto salga de nuestro almacén recibirás tu código de seguimiento.`
+  } else if (order.status === 'shipped') {
+    defaultTitle = `¡Tu pedido #${order.order_number} ya está en camino!`
+    defaultEyebrow = 'PEDIDO ENVIADO · SEGUIMIENTO'
+    defaultBody = `Hola ${customerName},\n\n¡Buenas noticias! Tu pedido **#${order.order_number}** acaba de salir de nuestras instalaciones y ya está en tránsito hacia tu dirección.`
+  } else if (order.status === 'delivered') {
+    defaultTitle = `Tu pedido #${order.order_number} ha sido entregado`
+    defaultEyebrow = 'PEDIDO ENTREGADO · STENCIL2'
+    defaultBody = `Hola ${customerName},\n\nConfirmamos que tu pedido **#${order.order_number}** ha sido entregado. Esperamos que disfrutes tus nuevas gafas STENCIL2.\n\nSi necesitas cualquier ajuste o tienes alguna duda, responde directamente a este correo.`
+  } else if (order.status === 'cancelled' || order.status === 'refunded') {
+    defaultTitle = `Estado de tu pedido #${order.order_number}: ${statusLabel}`
+    defaultEyebrow = 'ATENCIÓN AL CLIENTE'
+  }
+
+  const bodyText = params.customMessage?.trim()
+    ? `${defaultBody}\n\n${params.customMessage.trim()}`
+    : defaultBody
+
+  return sendCustomBrandedEmail({
+    to: order.customer_email,
+    input: {
+      subject: `${defaultTitle} — STENCIL2`,
+      eyebrow: defaultEyebrow,
+      title: defaultTitle,
+      bodyText,
+      trackingBlock: {
+        orderNumber: order.order_number,
+        statusLabel,
+        carrier: order.carrier,
+        trackingNumber: order.tracking_number,
+        trackingUrl: order.tracking_url,
+      },
+      ctaLabel: 'VER MIS PEDIDOS',
+      ctaUrl: `${getAppUrl()}/cuenta/pedidos`,
+    },
+    idempotencyKey: `order-status-${order.order_number}-${order.status}-${order.tracking_number || 'none'}-${Math.floor(Date.now() / 60000)}`,
+  })
+}
+
+export interface AdminReportSummary {
+  periodLabel: string
+  totalRevenue: number
+  paidOrdersCount: number
+  avgOrderValue: number
+  pendingShipmentCount: number
+  shippedCount: number
+  deliveredCount: number
+  totalCustomers: number
+  activeNewsletterCount: number
+  unreadContactsCount: number
+  pendingDistributorsCount: number
+  lowStockProducts: Array<{ code: string; name: string; stock: number }>
+  topProducts: Array<{ name: string; qty: number; revenue: number }>
+}
+
+export async function sendAdminReportEmail(params: {
+  to?: string
+  report: AdminReportSummary
+}): Promise<EmailSendResult> {
+  const { report } = params
+  const recipient = (params.to || getEmailAdminTo()).trim().toLowerCase()
+  const appUrl = escapeHtml(getAppUrl())
+
+  const lowStockRows =
+    report.lowStockProducts.length > 0
+      ? report.lowStockProducts
+          .map(
+            (p) =>
+              `<tr><td style="padding:6px 0;color:#F5F2EB;font-size:13px;">${escapeHtml(p.name)} <span style="color:#8E8A80;">(${escapeHtml(p.code)})</span></td><td align="right" style="padding:6px 0;color:#CC0000;font-family:'Courier New',Courier,monospace;font-weight:700;">${p.stock} uds</td></tr>`
+          )
+          .join('')
+      : `<tr><td colspan="2" style="padding:6px 0;color:#8E8A80;font-size:12px;">Todo el catálogo tiene stock saludable.</td></tr>`
+
+  const topProductsRows =
+    report.topProducts.length > 0
+      ? report.topProducts
+          .map(
+            (p) =>
+              `<tr><td style="padding:6px 0;color:#F5F2EB;font-size:13px;">${escapeHtml(p.name)}</td><td align="center" style="padding:6px 8px;color:#B8B2A6;font-family:'Courier New',Courier,monospace;font-size:12px;">x${p.qty}</td><td align="right" style="padding:6px 0;color:#C8B89A;font-family:'Courier New',Courier,monospace;font-size:13px;">${formatEur(p.revenue)}</td></tr>`
+          )
+          .join('')
+      : `<tr><td colspan="3" style="padding:6px 0;color:#8E8A80;font-size:12px;">Sin ventas registradas en este periodo.</td></tr>`
+
+  const bodyHtml = `
+    <p style="margin:0 0 18px 0;color:#EAE5D9;">
+      Resumen ejecutivo de la tienda <strong>STENCIL2</strong> para el periodo: <strong style="color:#C8B89A;">${escapeHtml(report.periodLabel)}</strong>.
+    </p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#0D0D0C;border:1px solid #262420;padding:16px;margin-bottom:20px;">
+      <tr>
+        <td style="padding:6px 0;color:#8E8A80;font-size:12px;">Ingresos totales (IVA incl.)</td>
+        <td align="right" style="padding:6px 0;color:#F5F2EB;font-family:'Courier New',Courier,monospace;font-size:16px;font-weight:700;">${formatEur(report.totalRevenue)}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;color:#8E8A80;font-size:12px;">Pedidos confirmados</td>
+        <td align="right" style="padding:6px 0;color:#C8B89A;font-family:'Courier New',Courier,monospace;font-size:14px;font-weight:700;">${report.paidOrdersCount}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;color:#8E8A80;font-size:12px;">Ticket medio</td>
+        <td align="right" style="padding:6px 0;color:#EAE5D9;font-family:'Courier New',Courier,monospace;font-size:13px;">${formatEur(report.avgOrderValue)}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;color:#8E8A80;font-size:12px;">Pendientes de envío</td>
+        <td align="right" style="padding:6px 0;color:${report.pendingShipmentCount > 0 ? '#CC0000' : '#EAE5D9'};font-family:'Courier New',Courier,monospace;font-size:13px;font-weight:700;">${report.pendingShipmentCount}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;color:#8E8A80;font-size:12px;">Enviados / Entregados</td>
+        <td align="right" style="padding:6px 0;color:#EAE5D9;font-family:'Courier New',Courier,monospace;font-size:13px;">${report.shippedCount} / ${report.deliveredCount}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;color:#8E8A80;font-size:12px;">Clientes / Newsletter activos</td>
+        <td align="right" style="padding:6px 0;color:#EAE5D9;font-family:'Courier New',Courier,monospace;font-size:13px;">${report.totalCustomers} / ${report.activeNewsletterCount}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 0;color:#8E8A80;font-size:12px;">Mensajes nuevos / Leads B2B</td>
+        <td align="right" style="padding:6px 0;color:#EAE5D9;font-family:'Courier New',Courier,monospace;font-size:13px;">${report.unreadContactsCount} / ${report.pendingDistributorsCount}</td>
+      </tr>
+    </table>
+
+    <p style="margin:0 0 8px 0;font-family:'Courier New',Courier,monospace;font-size:10px;letter-spacing:2px;color:#C8B89A;text-transform:uppercase;">
+      TOP MODELOS VENDIDOS
+    </p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#161513;border:1px solid #262420;padding:12px 16px;margin-bottom:20px;">
+      ${topProductsRows}
+    </table>
+
+    <p style="margin:0 0 8px 0;font-family:'Courier New',Courier,monospace;font-size:10px;letter-spacing:2px;color:#C8B89A;text-transform:uppercase;">
+      ALERTAS DE STOCK BAJO (&lt; 10 UDS)
+    </p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#161513;border:1px solid #262420;padding:12px 16px;margin-bottom:24px;">
+      ${lowStockRows}
+    </table>
+
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="background-color:#F5F2EB;">
+          <a href="${appUrl}/admin" style="display:inline-block;padding:14px 28px;font-family:'Courier New',Courier,monospace;font-size:12px;font-weight:700;letter-spacing:2px;color:#080808;text-decoration:none;text-transform:uppercase;">
+            ABRIR PANEL ADMIN
+          </a>
+        </td>
+      </tr>
+    </table>
+  `
+
+  const html = renderEmailShell({
+    preheader: `Reporte STENCIL2 (${report.periodLabel}): ${formatEur(report.totalRevenue)} en ${report.paidOrdersCount} pedidos.`,
+    eyebrow: 'REPORTE DE TIENDA · STENCIL2',
+    title: `Resumen de ventas (${report.periodLabel})`,
+    bodyHtml,
+  })
+
+  const text = [
+    `REPORTE STENCIL2 — ${report.periodLabel}`,
+    '==========================================',
+    `Ingresos totales: ${formatEur(report.totalRevenue)}`,
+    `Pedidos confirmados: ${report.paidOrdersCount}`,
+    `Ticket medio: ${formatEur(report.avgOrderValue)}`,
+    `Pendientes de envío: ${report.pendingShipmentCount}`,
+    `Enviados / Entregados: ${report.shippedCount} / ${report.deliveredCount}`,
+    `Clientes / Newsletter activos: ${report.totalCustomers} / ${report.activeNewsletterCount}`,
+    `Mensajes sin leer / Leads B2B: ${report.unreadContactsCount} / ${report.pendingDistributorsCount}`,
+    '',
+    `Panel: ${getAppUrl()}/admin`,
+  ].join('\n')
+
+  return dispatchEmail({
+    to: recipient,
+    replyTo: DEFAULT_REPLY_TO,
+    subject: `[REPORTE STENCIL2] ${report.periodLabel} — ${formatEur(report.totalRevenue)}`,
+    html,
+    text,
+    idempotencyKey: `admin-report-${shortHash(`${recipient}:${report.periodLabel}:${Date.now()}`)}`,
+  })
+}

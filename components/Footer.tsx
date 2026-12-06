@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowRight, Check, Copy } from 'lucide-react'
+import { ArrowRight, Check, Copy, Lock } from 'lucide-react'
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 
 const SOCIAL_LINKS = [
@@ -429,9 +429,27 @@ export default function Footer() {
           <p className="font-code text-[10px] tracking-widest text-white/20 uppercase">
             © STENCIL2 2026 — TODOS LOS DERECHOS RESERVADOS
           </p>
-          <span className="font-code text-[10px] tracking-wider text-white/15 uppercase">
-            ESPAÑA
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="font-code text-[10px] tracking-wider text-white/20 uppercase">
+              MADE BY:{' '}
+              <a
+                href="https://jgstudio.dev"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/35 hover:text-[#C8B89A] transition-colors underline underline-offset-2"
+              >
+                JGSTUDIO.DEV
+              </a>
+            </span>
+            <Link
+              href="/admin"
+              aria-label="Acceso panel de administración"
+              title="Acceso administración"
+              className="text-white/15 hover:text-[#C8B89A] transition-colors p-1"
+            >
+              <Lock size={12} strokeWidth={1.75} />
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
