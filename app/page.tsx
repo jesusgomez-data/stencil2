@@ -319,28 +319,6 @@ function HeroSection() {
               </div>
             ))}
 
-            {/* ── CINTILLO DE DESCUENTO -30% (Animación: aparece, 5s visible, 3s oculto, loop) ── */}
-            <motion.div
-              className="relative lg:absolute lg:top-20 lg:inset-x-0 z-20 w-full bg-white text-black py-1.5 px-3 flex items-center justify-center gap-2 shadow-sm pointer-events-auto"
-              initial={{ opacity: 0, y: -8 }}
-              animate={{
-                opacity: [0, 1, 1, 0, 0],
-                y: [-8, 0, 0, -8, -8],
-              }}
-              transition={{
-                duration: 8.8,
-                times: [0, 0.045, 0.614, 0.659, 1],
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-            >
-              <span className="text-sm leading-none select-none" aria-hidden="true">💣</span>
-              <span className="font-sans text-[11px] sm:text-xs font-semibold tracking-wide uppercase text-center leading-tight">
-                APROVECHA EL -30% DEL 23 AL 30 DE NOVIEMBRE
-              </span>
-              <span className="text-sm leading-none select-none" aria-hidden="true">💣</span>
-            </motion.div>
-
             {/* ── VIDEO PRINCIPAL: completo, sin recortes ni zoom ── */}
             <motion.div
               className="relative mx-auto w-full max-w-full aspect-video lg:h-full lg:w-auto z-[2] flex items-center justify-center flex-shrink-0"

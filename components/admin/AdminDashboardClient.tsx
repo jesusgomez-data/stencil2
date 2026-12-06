@@ -14,6 +14,7 @@ import {
   LogOut,
   ExternalLink,
   RefreshCw,
+  BookOpen,
   type LucideIcon,
 } from 'lucide-react'
 import AdminLoginView from './AdminLoginView'
@@ -101,6 +102,12 @@ export default function AdminDashboardClient({
           </div>
 
           <div className="flex items-center gap-2">
+            <Link
+              href="/admin/documentacion"
+              className="inline-flex items-center gap-1.5 px-3 py-2 border border-white/15 hover:border-[#C8B89A] font-code text-[10px] tracking-widest uppercase text-white/75 hover:text-[#C8B89A] transition-colors"
+            >
+              <BookOpen size={12} /> <span className="hidden md:inline">Documentación</span>
+            </Link>
             <button
               type="button"
               onClick={() => setRefreshKey((k) => k + 1)}
