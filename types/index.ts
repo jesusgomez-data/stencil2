@@ -21,6 +21,8 @@ export interface Product {
   description: string
   composition: string
   isFeatured?: boolean
+  /** Sin stock: la tarjeta muestra "Stock agotado" y la imagen difuminada. */
+  soldOut?: boolean
   image: string
   gallery: string[]
   frameColor: string

@@ -405,6 +405,7 @@ function TiendaContent() {
                   slug={p.slug}
                   image={p.image}
                   gallery={p.gallery}
+                  soldOut={p.soldOut}
                 />
               </div>
             ))}

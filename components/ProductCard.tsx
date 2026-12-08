@@ -54,10 +54,11 @@ export interface ProductCardProps {
   image?:   string
   gallery?: string[]
   isLarge?: boolean
+  soldOut?: boolean
 }
 
 export default function ProductCard({
-  code, letter, name, subtitle, price, compareAtPrice, model, slug, image, gallery, isLarge,
+  code, letter, name, subtitle, price, compareAtPrice, model, slug, image, gallery, isLarge, soldOut,
 }: ProductCardProps) {
   const Illustration = ILLUSTRATIONS[model]
   const bg = BG_COLORS[model]
@@ -65,6 +66,13 @@ export default function ProductCard({
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const [justAdded, setJustAdded] = useState(false)
+  const [soldOutFlash, setSoldOutFlash] = useState(false)
+  const flashSoldOut = (e: React.MouseEvent | React.KeyboardEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setSoldOutFlash(true)
+    setTimeout(() => setSoldOutFlash(false), 1800)
+  }
   const { addToCart } = useCart()
   const router = useRouter()
 
@@ -139,18 +147,14 @@ export default function ProductCard({
 
       {/* ── 2. PROMO & AMPLIAR: En flujo natural (¡CERO colisiones!) ── */}
       <div className="relative z-20 px-3.5 pt-1.5 pb-0.5 flex items-center justify-between">
-        {savings !== null ? (
-          <span className="font-code text-[8.5px] tracking-[0.16em] text-white/80 uppercase drop-shadow-md">
-            TE AHORRAS {savings}%
-          </span>
-        ) : <span />}
+        <span />
         <div className="w-6 h-6 rounded-full bg-black/40 border border-white/20 text-white/70 flex items-center justify-center pointer-events-none">
           <Maximize2 size={10} strokeWidth={2} />
         </div>
       </div>
 
       {/* ── 3. ÁREA DE IMAGEN ── */}
-      <div className="relative flex-1 min-h-[190px] w-full">
+      <div className="group/img relative flex-1 min-h-[190px] w-full">
         {/* Glow spot */}
         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-1/2 bg-white/[0.03] blur-2xl rounded-full" />
@@ -162,20 +166,22 @@ export default function ProductCard({
             role="button"
             tabIndex={0}
             onClick={(e) => {
+              if (soldOut) return flashSoldOut(e)
               e.preventDefault()
               e.stopPropagation()
               setLightboxOpen(true)
             }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
+                if (soldOut) return flashSoldOut(e)
                 e.preventDefault()
                 e.stopPropagation()
                 setLightboxOpen(true)
               }
             }}
-            className="absolute inset-0 overflow-hidden cursor-zoom-in"
+            className={`absolute inset-0 overflow-hidden ${soldOut ? 'cursor-not-allowed' : 'cursor-zoom-in'}`}
           >
-            <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-115">
+            <div className={`absolute inset-0 transition-all duration-500 ease-out group-hover:scale-115 ${soldOut ? 'blur-[1.5px] opacity-70 saturate-50' : ''}`}>
               <Image
                 src={image}
                 alt={name}
@@ -208,6 +214,17 @@ export default function ProductCard({
             />
           </motion.div>
         )}
+        {soldOut && (
+          <div
+            className={`absolute inset-0 z-10 flex items-center justify-center pointer-events-none transition-opacity duration-300 ${
+              soldOutFlash ? 'opacity-100' : 'opacity-0 group-hover/img:opacity-100'
+            }`}
+          >
+            <span className="font-code text-[11px] font-bold tracking-[0.28em] text-white uppercase border border-white/40 bg-black/70 backdrop-blur-sm rounded-sm px-4 py-2">
+              Agotadas
+            </span>
+          </div>
+        )}
       </div>
 
       {/* ── 4. PIE: Precio con IVA y botones en la misma fila; envío a todo el ancho ── */}
@@ -227,17 +244,31 @@ export default function ProductCard({
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               type="button"
-              onClick={handleQuickAdd}
-              title="Añadir al carrito"
-              aria-label="Añadir al carrito"
+              onClick={soldOut ? flashSoldOut : handleQuickAdd}
+              title={soldOut ? 'Agotadas' : 'Añadir al carrito'}
+              aria-label={soldOut ? 'Agotadas' : 'Añadir al carrito'}
+              aria-disabled={soldOut}
               className={`w-10 h-10 rounded-sm border flex items-center justify-center transition-colors duration-300 ${
-                justAdded
+                soldOut
+                  ? 'border-white/15 text-white/30 cursor-not-allowed'
+                  : justAdded
                   ? 'border-[#2c5c2c] text-white'
                   : 'border-white/30 text-white/80 hover:border-white hover:text-white'
               }`}
             >
               {justAdded ? <Check size={14} strokeWidth={2.5} /> : <ShoppingBag size={14} strokeWidth={1.6} />}
             </button>
+            {soldOut ? (
+              <button
+                type="button"
+                onClick={flashSoldOut}
+                aria-disabled
+                className="group/buy relative inline-flex items-center justify-center h-10 px-3 min-w-[104px] rounded-sm bg-black border border-white/20 text-white/50 font-code text-[9px] font-bold tracking-[0.14em] uppercase cursor-not-allowed transition-colors duration-300 hover:border-white/40 hover:text-white"
+              >
+                <span className={`transition-opacity duration-200 ${soldOutFlash ? 'opacity-0' : 'group-hover/buy:opacity-0'}`}>COMPRAR</span>
+                <span className={`absolute inset-0 flex items-center justify-center transition-opacity duration-200 ${soldOutFlash ? 'opacity-100' : 'opacity-0 group-hover/buy:opacity-100'}`}>AGOTADAS</span>
+              </button>
+            ) : (
             <button
               type="button"
               onClick={handleBuyNow}
@@ -246,6 +277,7 @@ export default function ProductCard({
               COMPRAR
               <ArrowRight size={12} strokeWidth={2.2} className="transition-transform duration-300 group-hover:translate-x-0.5" />
             </button>
+            )}
           </div>
         </div>
 

@@ -32,6 +32,7 @@ interface ProductSeed {
   description: string
   composition: string
   isFeatured?: boolean
+  soldOut?: boolean
   frameColor: string
   colors: ProductColor[]
   glassesColor?: string
@@ -145,6 +146,7 @@ const SEEDS: ProductSeed[] = [
     model: 'sport',
     slug: 'ruben-smoke-tropical',
     aliases: ['rubel-smoke-tropical', 'rubel', 'ruben', 'spice-fler', 'smoke-tropical'],
+    soldOut: true,
     description: 'Diseño geométrico y moderno optimizado para el día a día. Estructura envolvente ultra ligera que garantiza un ajuste perfecto.',
     composition: 'TR90 (polímero termoplástico de memoria de forma de alta flexibilidad)',
     isFeatured: true,
@@ -199,6 +201,7 @@ function buildProduct(seed: ProductSeed): Product {
     description: seed.description,
     composition: seed.composition,
     isFeatured: seed.isFeatured,
+    soldOut: seed.soldOut,
     image: getModelMainImage(seed.letter),
     gallery,
     frameColor: seed.frameColor,

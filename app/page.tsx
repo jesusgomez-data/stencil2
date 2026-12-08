@@ -968,6 +968,13 @@ function CollectionsSection() {
     id: string; name: string; letter: string; code: string; image: string; images: string[]
   } | null>(null)
   const [addedId, setAddedId] = useState<string | null>(null)
+  const [soldOutFlashId, setSoldOutFlashId] = useState<string | null>(null)
+  const flashSoldOut = (e: React.MouseEvent, id: string) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setSoldOutFlashId(id)
+    setTimeout(() => setSoldOutFlashId((cur) => (cur === id ? null : cur)), 1800)
+  }
   const { addToCart } = useCart()
   const router = useRouter()
 
@@ -1038,7 +1045,7 @@ function CollectionsSection() {
             const isThisAdded = addedId === p.id
             const compareAtPrice = product?.compareAtPrice
             const savings = getSavingsPercent(parseFloat(p.price), compareAtPrice)
-
+            const soldOut = !!product?.soldOut
             return (
               <Link
                 key={p.id}
@@ -1092,11 +1099,7 @@ function CollectionsSection() {
 
                 {/* 2. Promo row: Ahorro y botón de ampliar en flujo natural (¡NUNCA colisiona!) */}
                 <div className="relative z-20 px-3.5 pt-1.5 pb-0.5 flex items-center justify-between">
-                  {savings !== null ? (
-                    <span className="font-code text-[8.5px] tracking-[0.16em] text-white/80 uppercase drop-shadow-md">
-                      TE AHORRAS {savings}%
-                    </span>
-                  ) : <span />}
+                  <span />
                   <div className="w-6 h-6 rounded-full bg-black/40 border border-white/20 text-white/70 flex items-center justify-center pointer-events-none">
                     <Maximize2 size={10} strokeWidth={2} />
                   </div>
@@ -1109,6 +1112,10 @@ function CollectionsSection() {
                   onClick={(e) => {
                     e.preventDefault()
                     e.stopPropagation()
+                    if (soldOut) {
+                      flashSoldOut(e, p.id)
+                      return
+                    }
                     setGalleryProduct({
                       id: p.id,
                       name: product?.name ?? p.name,
@@ -1118,10 +1125,10 @@ function CollectionsSection() {
                       images: galleryImages,
                     })
                   }}
-                  className="relative flex-1 min-h-[190px] w-full overflow-hidden cursor-zoom-in"
+                  className={`group/img relative flex-1 min-h-[190px] w-full overflow-hidden ${soldOut ? 'cursor-not-allowed' : 'cursor-zoom-in'}`}
                   style={{ background: p.bgColor }}
                 >
-                  <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-115">
+                  <div className={`absolute inset-0 transition-all duration-500 ease-out group-hover:scale-115 ${soldOut ? 'blur-[1.5px] opacity-70 saturate-50' : ''}`}>
                     {mainImage && (
                       <Image
                         src={mainImage}
@@ -1143,6 +1150,17 @@ function CollectionsSection() {
                       />
                     )}
                   </div>
+                  {soldOut && (
+                    <div
+                      className={`absolute inset-0 z-10 flex items-center justify-center pointer-events-none transition-opacity duration-300 ${
+                        soldOutFlashId === p.id ? 'opacity-100' : 'opacity-0 group-hover/img:opacity-100'
+                      }`}
+                    >
+                      <span className="font-code text-[11px] font-bold tracking-[0.28em] text-white uppercase border border-white/40 bg-black/70 backdrop-blur-sm rounded-sm px-4 py-2">
+                        Agotadas
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* 4. Pie: precio con IVA y botones en la misma fila; envío a todo el ancho */}
@@ -1165,17 +1183,31 @@ function CollectionsSection() {
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button
                         type="button"
-                        onClick={(e) => handleQuickAddCollection(e, p)}
-                        title="Añadir al carrito"
-                        aria-label="Añadir al carrito"
+                        onClick={(e) => (soldOut ? flashSoldOut(e, p.id) : handleQuickAddCollection(e, p))}
+                        title={soldOut ? 'Agotadas' : 'Añadir al carrito'}
+                        aria-label={soldOut ? 'Agotadas' : 'Añadir al carrito'}
+                        aria-disabled={soldOut}
                         className={`w-10 h-10 rounded-sm border flex items-center justify-center transition-colors duration-300 ${
-                          isThisAdded
+                          soldOut
+                            ? 'border-white/15 text-white/30 cursor-not-allowed'
+                            : isThisAdded
                             ? 'border-[#2c5c2c] text-white'
                             : 'border-white/30 text-white/80 hover:border-white hover:text-white'
                         }`}
                       >
                         {isThisAdded ? <Check size={14} strokeWidth={2.5} /> : <ShoppingBag size={14} strokeWidth={1.6} />}
                       </button>
+                      {soldOut ? (
+                        <button
+                          type="button"
+                          onClick={(e) => flashSoldOut(e, p.id)}
+                          aria-disabled
+                          className="group/buy relative inline-flex items-center justify-center h-10 px-3 min-w-[104px] rounded-sm bg-black border border-white/20 text-white/50 font-code text-[9px] font-bold tracking-[0.14em] uppercase cursor-not-allowed transition-colors duration-300 hover:border-white/40 hover:text-white"
+                        >
+                          <span className={`transition-opacity duration-200 ${soldOutFlashId === p.id ? 'opacity-0' : 'group-hover/buy:opacity-0'}`}>COMPRAR</span>
+                          <span className={`absolute inset-0 flex items-center justify-center transition-opacity duration-200 ${soldOutFlashId === p.id ? 'opacity-100' : 'opacity-0 group-hover/buy:opacity-100'}`}>AGOTADAS</span>
+                        </button>
+                      ) : (
                       <button
                         type="button"
                         onClick={(e) => {
@@ -1187,6 +1219,7 @@ function CollectionsSection() {
                         COMPRAR
                         <ArrowRight size={12} strokeWidth={2.2} className="transition-transform duration-300 group-hover:translate-x-0.5" />
                       </button>
+                      )}
                     </div>
                   </div>
 
